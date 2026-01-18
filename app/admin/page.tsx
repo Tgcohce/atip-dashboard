@@ -29,8 +29,16 @@ export default function AdminPage() {
   
   const loadStatus = async () => {
     try {
+      console.log('[Admin] Fetching status...');
       const response = await fetch('/api/admin/status');
+      console.log('[Admin] Response status:', response.status);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      
       const data = await response.json();
+      console.log('[Admin] Data received:', data);
       setStatus(data);
       
       // Load config
@@ -41,7 +49,14 @@ export default function AdminPage() {
         requesterEmail: data.config?.requesterEmail || '',
       });
     } catch (error) {
-      console.error('Failed to load status:', error);
+      console.error('[Admin] Failed to load status:', error);
+      // Set default status to allow page to render
+      setStatus({
+        database: false,
+        emailConfigured: false,
+        cloudflareConfigured: false,
+        ijfRecordsCount: 0,
+      });
     } finally {
       setLoading(false);
     }
@@ -162,7 +177,7 @@ export default function AdminPage() {
                 value={emailConfig.emailDomain}
                 onChange={(e) => setEmailConfig({ ...emailConfig, emailDomain: e.target.value })}
                 placeholder="ati.yourdomain.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
               <p className="text-sm text-gray-500 mt-1">
                 Domain for unique email addresses (e.g., req-abc123@ati.yourdomain.com)
@@ -178,7 +193,7 @@ export default function AdminPage() {
                 value={emailConfig.webhookSecret}
                 onChange={(e) => setEmailConfig({ ...emailConfig, webhookSecret: e.target.value })}
                 placeholder="Generate with: openssl rand -hex 32"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
               <p className="text-sm text-gray-500 mt-1">
                 Secret key for Cloudflare Worker authentication
@@ -194,7 +209,7 @@ export default function AdminPage() {
                 value={emailConfig.requesterName}
                 onChange={(e) => setEmailConfig({ ...emailConfig, requesterName: e.target.value })}
                 placeholder="John Doe"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
             </div>
             
@@ -207,7 +222,7 @@ export default function AdminPage() {
                 value={emailConfig.requesterEmail}
                 onChange={(e) => setEmailConfig({ ...emailConfig, requesterEmail: e.target.value })}
                 placeholder="john@example.com"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
               <p className="text-sm text-gray-500 mt-1">
                 Default email for personal correspondence

@@ -75,7 +75,7 @@ export default function NewRequestPage() {
                 required
                 value={formData.department}
                 onChange={(e) => setFormData({ ...formData, department: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               >
                 <option value="">Select a department</option>
                 <option value="justice-canada">Department of Justice Canada</option>
@@ -95,7 +95,7 @@ export default function NewRequestPage() {
                 required
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
                 placeholder="Brief description of your request"
               />
             </div>
@@ -110,7 +110,7 @@ export default function NewRequestPage() {
                 rows={6}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
                 placeholder="Detailed description of the information you're requesting..."
               />
             </div>
@@ -125,7 +125,7 @@ export default function NewRequestPage() {
                 required
                 value={formData.requesterName}
                 onChange={(e) => setFormData({ ...formData, requesterName: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
             </div>
             
@@ -139,7 +139,7 @@ export default function NewRequestPage() {
                 required
                 value={formData.requesterEmail}
                 onChange={(e) => setFormData({ ...formData, requesterEmail: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
               />
               <p className="text-sm text-gray-500 mt-1">
                 This is for your personal correspondence. The government will reply to a unique email we generate.
@@ -155,7 +155,7 @@ export default function NewRequestPage() {
                 rows={3}
                 value={formData.requesterAddress}
                 onChange={(e) => setFormData({ ...formData, requesterAddress: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
                 placeholder="Your mailing address (if required by department)"
               />
             </div>
@@ -169,7 +169,7 @@ export default function NewRequestPage() {
                 type="url"
                 value={formData.formUrl}
                 onChange={(e) => setFormData({ ...formData, formUrl: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-50 text-gray-900"
                 placeholder="https://..."
               />
               <p className="text-sm text-gray-500 mt-1">

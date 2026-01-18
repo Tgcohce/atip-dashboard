@@ -1,6 +1,5 @@
 {
+  "/admin/page": "app/admin/page.js",
   "/page": "app/page.js",
-  "/ijf/page": "app/ijf/page.js",
-  "/requests/new/page": "app/requests/new/page.js",
-  "/documents/page": "app/documents/page.js"
+  "/api/admin/status/route": "app/api/admin/status/route.js"
 }
