@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATI Records System - Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .wizard-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .wizard-header {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .wizard-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .wizard-header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #ecf0f1;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #3498db;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .wizard-content {
+            padding: 40px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .step p {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .help-text {
+            font-size: 13px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .wizard-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #555;
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #d5f4e6;
+            color: #27ae60;
+            border: 1px solid #27ae60;
+        }
+
+        .status-message.error {
+            background: #fadbd8;
+            color: #e74c3c;
+            border: 1px solid #e74c3c;
+        }
+
+        .status-message.info {
+            background: #d6eaf8;
+            color: #2980b9;
+            border: 1px solid #2980b9;
+        }
+
+        .status-message.show {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        .email-provider {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .provider-btn {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .provider-btn:hover {
+            border-color: #3498db;
+            background: #f0f7ff;
+        }
+
+        .provider-btn.selected {
+            border-color: #3498db;
+            background: #3498db;
+            color: white;
+        }
+
+        .completion-icon {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .checklist {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .checklist li {
+            padding: 12px;
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist li::before {
+            content: '✓';
+            background: #27ae60;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .link-button {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link-button:hover {
+            text-decoration: underline;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="wizard-container">
+        <div class="wizard-header">
+            <h1>Welcome to ATI Records System</h1>
+            <p>Let's get you set up in just a few steps</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="wizard-content">
+            <div id="statusMessage" class="status-message"></div>
+
+            <!-- Step 1: Welcome -->
+            <div class="step active" data-step="1">
+                <h2>Welcome!</h2>
+                <p>This wizard will help you set up the ATI Records Automation System. We'll configure your email and get everything ready to use.</p>
+                
+                <p><strong>What you'll need:</strong></p>
+                <ul class="checklist">
+                    <li>Your email address</li>
+                    <li>Your email password (or app password for Gmail)</li>
+                    <li>5 minutes of your time</li>
+                </ul>
+
+                <div class="wizard-buttons">
+                    <button class="btn-primary" onclick="nextStep()">Get Started</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Personal Info -->
+            <div class="step" data-step="2">
+                <h2>Your Information</h2>
+                <p>Let's start with your basic information. This will be used when submitting ATI requests.</p>
+
+                <div class="form-group">
+                    <label for="userName">Your Full Name *</label>
+                    <input type="text" id="userName" placeholder="John Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="userEmail">Your Email Address *</label>
+                    <input type="email" id="userEmail" placeholder="john@example.com" required>
+                    <div class="help-text">This is the email where you'll receive ATI responses</div>
+                </div>
+
+                <div class="wizard-buttons">
+                    <button class="btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn-primary" onclick="nextStep()">Continue</button>
+                </div>
+            </div>
+
+            <!-- Step 3: Email Provider -->
+            <div class="step" data-step="3">
+                <h2>Email Provider</h2>
+                <p>Select your email provider so we can configure the connection properly.</p>
+
+                <div class="email-provider">
+                    <div class="provider-btn" onclick="selectProvider('gmail')">
+                        Gmail
+                    </div>
+                    <div class="provider-btn" onclick="selectProvider('outlook')">
+                        Outlook
+                    </div>
+                    <div class="provider-btn" onclick="selectProvider('yahoo')">
+                        Yahoo
+                    </div>
+                </div>
+
+                <div id="providerInstructions" style="display:none;">
+                    <div id="gmailInstructions" style="display:none;">
+                        <h3>Gmail Setup Instructions</h3>
+                        <p><strong>Step 1:</strong> Enable 2-Factor Authentication</p>
+                        <ol style="margin-left: 20px; margin-bottom: 15px;">
+                            <li>Go to <a href="https://myaccount.google.com/security" target="_blank" class="link-button">Google Account Security</a></li>
+                            <li>Turn on "2-Step Verification"</li>
+                        </ol>
+                        
+                        <p><strong>Step 2:</strong> Create an App Password</p>
+                        <ol style="margin-left: 20px;">
+                            <li>Go to <a href="https://myaccount.google.com/apppasswords" target="_blank" class="link-button">App Passwords</a></li>
+                            <li>Select "Mail" and "Windows Computer"</li>
+                            <li>Click "Generate"</li>
+                            <li>Copy the 16-character password</li>
+                        </ol>
+                    </div>
+
+                    <div id="outlookInstructions" style="display:none;">
+                        <h3>Outlook/Hotmail Setup</h3>
+                        <p>You can use your regular email password with Outlook.</p>
+                    </div>
+
+                    <div id="yahooInstructions" style="display:none;">
+                        <h3>Yahoo Mail Setup</h3>
+                        <p><strong>You need to create an App Password:</strong></p>
+                        <ol style="margin-left: 20px;">
+                            <li>Go to <a href="https://login.yahoo.com/account/security" target="_blank" class="link-button">Yahoo Account Security</a></li>
+                            <li>Click "Generate app password"</li>
+                            <li>Select "Other App" and enter "ATI Records"</li>
+                            <li>Click "Generate"</li>
+                            <li>Copy the password</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="wizard-buttons">
+                    <button class="btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn-primary" onclick="nextStep()" id="providerNextBtn" disabled>Continue</button>
+                </div>
+            </div>
+
+            <!-- Step 4: Email Configuration -->
+            <div class="step" data-step="4">
+                <h2>Email Configuration</h2>
+                <p>Enter your email credentials. Don't worry - this is stored securely on your computer only.</p>
+
+                <div class="form-group">
+                    <label for="emailAddress">Email Address *</label>
+                    <input type="email" id="emailAddress" placeholder="your-email@gmail.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="emailPassword">Password / App Password *</label>
+                    <input type="password" id="emailPassword" placeholder="Your password or app password" required>
+                    <div class="help-text">For Gmail/Yahoo, use the App Password you just created</div>
+                </div>
+
+                <div class="wizard-buttons">
+                    <button class="btn-secondary" onclick="prevStep()">Back</button>
+                    <button class="btn-primary" onclick="testEmailConnection()">Test Connection</button>
+                </div>
+            </div>
+
+            <!-- Step 5: Test Connection -->
+            <div class="step" data-step="5">
+                <h2>Testing Email Connection</h2>
+                <p>We're testing your email configuration...</p>
+                
+                <div style="text-align: center; padding: 40px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 20px;">Please wait...</p>
+                </div>
+            </div>
+
+            <!-- Step 6: Complete -->
+            <div class="step" data-step="6">
+                <div class="completion-icon">🎉</div>
+                <h2 style="text-align: center;">All Set!</h2>
+                <p style="text-align: center;">Your ATI Records System is ready to use.</p>
+
+                <ul class="checklist">
+                    <li>Email monitoring configured</li>
+                    <li>Database initialized</li>
+                    <li>System ready</li>
+                </ul>
+
+                <div class="wizard-buttons">
+                    <button class="btn-success" onclick="goToDashboard()">Go to Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 6;
+        let selectedProvider = '';
+        let emailConfig = {};
+
+        // Check if already configured
+        window.addEventListener('load', async () => {
+            try {
+                const res = await fetch('/api/stats');
+                if (res.ok) {
+                    // System might be already configured, ask user
+                    if (confirm('System appears to be already configured. Skip setup wizard?')) {
+                        goToDashboard();
+                    }
+                }
+            } catch (e) {
+                // Continue with setup
+            }
+        });
+
+        function updateProgress() {
+            const progress = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function showStep(step) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.querySelector(`[data-step="${step}"]`).classList.add('active');
+            currentStep = step;
+            updateProgress();
+        }
+
+        function nextStep() {
+            if (currentStep === 2) {
+                const name = document.getElementById('userName').value;
+                const email = document.getElementById('userEmail').value;
+                
+                if (!name || !email) {
+                    showStatus('Please fill in all required fields', 'error');
+                    return;
+                }
+                
+                emailConfig.userName = name;
+                emailConfig.userEmail = email;
+                document.getElementById('emailAddress').value = email;
+            }
+
+            if (currentStep === 3 && !selectedProvider) {
+                showStatus('Please select your email provider', 'error');
+                return;
+            }
+
+            showStep(currentStep + 1);
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                showStep(currentStep - 1);
+            }
+        }
+
+        function selectProvider(provider) {
+            selectedProvider = provider;
+            
+            document.querySelectorAll('.provider-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+
+            // Show instructions
+            document.getElementById('providerInstructions').style.display = 'block';
+            document.querySelectorAll('[id$="Instructions"]').forEach(el => el.style.display = 'none');
+            document.getElementById(provider + 'Instructions').style.display = 'block';
+
+            document.getElementById('providerNextBtn').disabled = false;
+
+            // Set email config based on provider
+            if (provider === 'gmail') {
+                emailConfig.host = 'imap.gmail.com';
+                emailConfig.port = 993;
+            } else if (provider === 'outlook') {
+                emailConfig.host = 'outlook.office365.com';
+                emailConfig.port = 993;
+            } else if (provider === 'yahoo') {
+                emailConfig.host = 'imap.mail.yahoo.com';
+                emailConfig.port = 993;
+            }
+        }
+
+        async function testEmailConnection() {
+            const email = document.getElementById('emailAddress').value;
+            const password = document.getElementById('emailPassword').value;
+
+            if (!email || !password) {
+                showStatus('Please fill in all fields', 'error');
+                return;
+            }
+
+            emailConfig.email = email;
+            emailConfig.password = password;
+
+            // Show testing step
+            showStep(5);
+
+            try {
+                // Save configuration
+                const configData = {
+                    EMAIL_HOST: emailConfig.host,
+                    EMAIL_PORT: emailConfig.port,
+                    EMAIL_USER: email,
+                    EMAIL_PASSWORD: password,
+                    EMAIL_TLS: 'true',
+                };
+
+                const response = await fetch('/api/setup/configure', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(configData),
+                });
+
+                if (response.ok) {
+                    // Test email connection
+                    const testResponse = await fetch('/api/setup/test-email', {
+                        method: 'POST',
+                    });
+
+                    if (testResponse.ok) {
+                        setTimeout(() => showStep(6), 1500);
+                    } else {
+                        showStep(4);
+                        showStatus('Email connection failed. Please check your credentials and try again.', 'error');
+                    }
+                } else {
+                    showStep(4);
+                    showStatus('Failed to save configuration. Please try again.', 'error');
+                }
+            } catch (error) {
+                showStep(4);
+                showStatus('Connection error: ' + error.message, 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = 'status-message ' + type + ' show';
+            
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 5000);
+        }
+
+        function goToDashboard() {
+            window.location.href = '/dashboard.html';
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>

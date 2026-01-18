@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATI Records Automation System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #2c3e50;
+            border-bottom-color: #3498db;
+            font-weight: bold;
+        }
+
+        .tab:hover {
+            color: #2c3e50;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .actions {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        button.secondary {
+            background: #95a5a6;
+        }
+
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+
+        button.danger {
+            background: #e74c3c;
+        }
+
+        button.danger:hover {
+            background: #c0392b;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8f9fa;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status.draft { background: #f0f0f0; color: #666; }
+        .status.submitted { background: #e3f2fd; color: #1976d2; }
+        .status.acknowledged { background: #fff3e0; color: #f57c00; }
+        .status.in_progress { background: #fff9c4; color: #f57f17; }
+        .status.completed { background: #e8f5e9; color: #388e3c; }
+        .status.rejected { background: #ffebee; color: #d32f2f; }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .confidence {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .confidence.high { background: #e8f5e9; color: #388e3c; }
+        .confidence.medium { background: #fff3e0; color: #f57c00; }
+        .confidence.low { background: #ffebee; color: #d32f2f; }
+        .confidence.manual { background: #e3f2fd; color: #1976d2; }
+
+        .truncate {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ATI Records Automation System</h1>
+            <p>Monitor and manage ATI/ATIP requests</p>
+        </header>
+
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <h3>Total Requests</h3>
+                <div class="value" id="stat-requests">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Emails</h3>
+                <div class="value" id="stat-emails">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Documents</h3>
+                <div class="value" id="stat-documents">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>IJF Records</h3>
+                <div class="value" id="stat-ijf">-</div>
+            </div>
+            <div class="stat-card">
+                <h3>Unmatched Emails</h3>
+                <div class="value" id="stat-unmatched">-</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('requests')">Requests</button>
+            <button class="tab" onclick="switchTab('emails')">Emails</button>
+            <button class="tab" onclick="switchTab('documents')">Documents</button>
+            <button class="tab" onclick="switchTab('ijf')">IJF Records</button>
+        </div>
+
+        <!-- Requests Tab -->
+        <div id="tab-requests" class="tab-content active">
+            <div class="actions">
+                <button onclick="showCreateRequestModal()">Create New Request</button>
+                <button class="secondary" onclick="loadRequests()">Refresh</button>
+                <button class="secondary" onclick="startEmailMonitor()">Start Email Monitor</button>
+            </div>
+            <div id="requests-list"></div>
+        </div>
+
+        <!-- Emails Tab -->
+        <div id="tab-emails" class="tab-content">
+            <div class="actions">
+                <button onclick="showImportEmailModal()">Import Email</button>
+                <button class="secondary" onclick="loadEmails()">Refresh</button>
+                <button class="secondary" onclick="checkEmailMonitorStatus()">Check Monitor Status</button>
+            </div>
+            <div id="email-monitor-status" style="padding: 10px; margin-bottom: 10px; background: #fff3cd; border-radius: 5px; display: none;">
+                <strong>Email Monitor:</strong> <span id="monitor-status-text"></span>
+            </div>
+            <div id="emails-list"></div>
+        </div>
+
+        <!-- Documents Tab -->
+        <div id="tab-documents" class="tab-content">
+            <div class="actions">
+                <button class="secondary" onclick="loadDocuments()">Refresh</button>
+            </div>
+            <div id="documents-list"></div>
+        </div>
+
+        <!-- IJF Records Tab -->
+        <div id="tab-ijf" class="tab-content">
+            <div class="actions">
+                <button onclick="runIJFScraper()">Run Scraper</button>
+                <button class="secondary" onclick="loadIJFRecords()">Refresh</button>
+            </div>
+            <div id="ijf-list"></div>
+        </div>
+    </div>
+
+    <!-- Create Request Modal -->
+    <div id="createRequestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Request</h2>
+                <span class="close" onclick="closeModal('createRequestModal')">&times;</span>
+            </div>
+            <form id="createRequestForm" onsubmit="createRequest(event)">
+                <div class="form-group">
+                    <label>Department *</label>
+                    <input type="text" name="department" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject *</label>
+                    <input type="text" name="subject" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Requester Name *</label>
+                    <input type="text" name="requesterName" required>
+                </div>
+                <div class="form-group">
+                    <label>Requester Email *</label>
+                    <input type="email" name="requesterEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Form URL</label>
+                    <input type="url" name="formUrl">
+                </div>
+                <button type="submit">Create Request</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Email Modal -->
+    <div id="importEmailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Import Email</h2>
+                <span class="close" onclick="closeModal('importEmailModal')">&times;</span>
+            </div>
+            <p style="margin-bottom: 20px; color: #666;">
+                Paste the raw email content below. This can be exported from your email client (View Source / Show Original).
+            </p>
+            <form id="importEmailForm" onsubmit="importEmail(event)">
+                <div class="form-group">
+                    <label>Raw Email Content *</label>
+                    <textarea name="emailContent" rows="15" placeholder="From: sender@example.com&#10;To: you@example.com&#10;Subject: Re: ATI Request #12345&#10;&#10;Email body..." required></textarea>
+                    <div class="help-text">Include full headers and body</div>
+                </div>
+                <button type="submit">Import Email</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:3000/api';
+
+        // Initialize
+        loadStats();
+        loadRequests();
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            // Load data for the tab
+            switch(tab) {
+                case 'requests': loadRequests(); break;
+                case 'emails': loadEmails(); break;
+                case 'documents': loadDocuments(); break;
+                case 'ijf': loadIJFRecords(); break;
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const res = await fetch(`${API_BASE}/stats`);
+                const stats = await res.json();
+                
+                document.getElementById('stat-requests').textContent = stats.totalRequests;
+                document.getElementById('stat-emails').textContent = stats.totalEmails;
+                document.getElementById('stat-documents').textContent = stats.totalDocuments;
+                document.getElementById('stat-ijf').textContent = stats.totalIJFRecords;
+                document.getElementById('stat-unmatched').textContent = stats.unmatchedEmails;
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+
+        async function loadRequests() {
+            const container = document.getElementById('requests-list');
+            container.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/requests`);
+                const requests = await res.json();
+                
+                if (requests.length === 0) {
+                    container.innerHTML = '<div class="empty">No requests yet</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Reference #</th>
+                                <th>Department</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${requests.map(req => `
+                                <tr>
+                                    <td>${req.referenceNumber}</td>
+                                    <td>${req.department}</td>
+                                    <td><div class="truncate">${req.subject}</div></td>
+                                    <td><span class="status ${req.status}">${req.status}</span></td>
+                                    <td>${req.submittedAt ? new Date(req.submittedAt).toLocaleDateString() : '-'}</td>
+                                    <td>
+                                        <button onclick="fillForm(${req.id})">Fill Form</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="empty">Failed to load requests</div>';
+                console.error('Failed to load requests:', error);
+            }
+        }
+
+        async function loadEmails() {
+            const container = document.getElementById('emails-list');
+            container.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/emails`);
+                const emails = await res.json();
+                
+                if (emails.length === 0) {
+                    container.innerHTML = '<div class="empty">No emails yet</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>From</th>
+                                <th>Subject</th>
+                                <th>Match</th>
+                                <th>Attachments</th>
+                                <th>Received</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${emails.map(email => `
+                                <tr>
+                                    <td><div class="truncate">${email.from}</div></td>
+                                    <td><div class="truncate">${email.subject}</div></td>
+                                    <td>
+                                        ${email.matchConfidence ? 
+                                            `<span class="confidence ${email.matchConfidence}">${email.matchConfidence}</span>` : 
+                                            '-'}
+                                    </td>
+                                    <td>${email.hasAttachments ? 'Yes' : 'No'}</td>
+                                    <td>${new Date(email.receivedAt).toLocaleString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="empty">Failed to load emails</div>';
+                console.error('Failed to load emails:', error);
+            }
+        }
+
+        async function loadDocuments() {
+            const container = document.getElementById('documents-list');
+            container.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/documents`);
+                const documents = await res.json();
+                
+                if (documents.length === 0) {
+                    container.innerHTML = '<div class="empty">No documents yet</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Filename</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Uploaded</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${documents.map(doc => `
+                                <tr>
+                                    <td><div class="truncate">${doc.originalFilename}</div></td>
+                                    <td>${doc.documentType}</td>
+                                    <td>${(doc.size / 1024).toFixed(1)} KB</td>
+                                    <td>${new Date(doc.uploadedAt).toLocaleDateString()}</td>
+                                    <td>
+                                        <button onclick="downloadDocument(${doc.id})">Download</button>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="empty">Failed to load documents</div>';
+                console.error('Failed to load documents:', error);
+            }
+        }
+
+        async function loadIJFRecords() {
+            const container = document.getElementById('ijf-list');
+            container.innerHTML = '<div class="loading">Loading...</div>';
+            
+            try {
+                const res = await fetch(`${API_BASE}/ijf-records`);
+                const records = await res.json();
+                
+                if (records.length === 0) {
+                    container.innerHTML = '<div class="empty">No IJF records yet. Run the scraper to import records.</div>';
+                    return;
+                }
+                
+                container.innerHTML = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Organization</th>
+                                <th>Scraped</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${records.map(rec => `
+                                <tr>
+                                    <td><div class="truncate">${rec.title}</div></td>
+                                    <td>${rec.organization || '-'}</td>
+                                    <td>${new Date(rec.scrapedAt).toLocaleDateString()}</td>
+                                    <td>
+                                        ${rec.url ? `<a href="${rec.url}" target="_blank">View</a>` : '-'}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            } catch (error) {
+                container.innerHTML = '<div class="empty">Failed to load IJF records</div>';
+                console.error('Failed to load IJF records:', error);
+            }
+        }
+
+        function showCreateRequestModal() {
+            document.getElementById('createRequestModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        async function createRequest(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = Object.fromEntries(formData.entries());
+            
+            try {
+                const res = await fetch(`${API_BASE}/requests`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                
+                if (res.ok) {
+                    closeModal('createRequestModal');
+                    event.target.reset();
+                    loadRequests();
+                    loadStats();
+                    alert('Request created successfully!');
+                } else {
+                    alert('Failed to create request');
+                }
+            } catch (error) {
+                alert('Failed to create request');
+                console.error(error);
+            }
+        }
+
+        async function fillForm(requestId) {
+            if (!confirm('This will open a browser and fill the form. Continue?')) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/requests/${requestId}/fill-form`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ submit: false }),
+                });
+                
+                if (res.ok) {
+                    alert('Form filled successfully!');
+                    loadRequests();
+                } else {
+                    alert('Failed to fill form');
+                }
+            } catch (error) {
+                alert('Failed to fill form');
+                console.error(error);
+            }
+        }
+
+        async function startEmailMonitor() {
+            try {
+                const res = await fetch(`${API_BASE}/email-monitor/start`, {
+                    method: 'POST',
+                });
+                
+                const result = await res.json();
+                
+                if (res.ok) {
+                    alert(`Email monitor: ${result.message || 'Started'}`);
+                    checkEmailMonitorStatus();
+                } else {
+                    alert('Failed to start email monitor');
+                }
+            } catch (error) {
+                alert('Failed to start email monitor');
+                console.error(error);
+            }
+        }
+
+        async function checkEmailMonitorStatus() {
+            try {
+                const res = await fetch(`${API_BASE}/email-monitor/status`);
+                const status = await res.json();
+                
+                const statusDiv = document.getElementById('email-monitor-status');
+                const statusText = document.getElementById('monitor-status-text');
+                
+                statusDiv.style.display = 'block';
+                statusText.textContent = `${status.mode} mode - ${status.message}`;
+            } catch (error) {
+                console.error('Failed to check status:', error);
+            }
+        }
+
+        function showImportEmailModal() {
+            document.getElementById('importEmailModal').classList.add('active');
+        }
+
+        async function importEmail(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const emailContent = formData.get('emailContent');
+            
+            if (!emailContent) {
+                alert('Please paste email content');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`${API_BASE}/emails/import-text`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ emailContent }),
+                });
+                
+                const result = await res.json();
+                
+                if (res.ok && result.success) {
+                    closeModal('importEmailModal');
+                    event.target.reset();
+                    loadEmails();
+                    loadStats();
+                    
+                    let msg = 'Email imported successfully!';
+                    if (result.matched) {
+                        msg += `\nMatched to request (${result.confidence} confidence)`;
+                    }
+                    if (result.documentsExtracted > 0) {
+                        msg += `\nExtracted ${result.documentsExtracted} document(s)`;
+                    }
+                    alert(msg);
+                } else {
+                    alert(result.error || result.message || 'Failed to import email');
+                }
+            } catch (error) {
+                alert('Failed to import email: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        async function runIJFScraper() {
+            if (!confirm('This will scrape the IJF database. This may take a few minutes. Continue?')) return;
+            
+            try {
+                const res = await fetch(`${API_BASE}/ijf/scrape`, {
+                    method: 'POST',
+                });
+                
+                if (res.ok) {
+                    const result = await res.json();
+                    alert(`Scraping complete! Saved: ${result.saved}, Skipped: ${result.skipped}`);
+                    loadIJFRecords();
+                    loadStats();
+                } else {
+                    alert('Failed to run scraper');
+                }
+            } catch (error) {
+                alert('Failed to run scraper');
+                console.error(error);
+            }
+        }
+
+        async function downloadDocument(documentId) {
+            window.open(`${API_BASE}/documents/${documentId}/download`, '_blank');
+        }
+
+        // Auto-refresh stats every 30 seconds
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>
